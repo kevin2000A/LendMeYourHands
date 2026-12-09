@@ -1,0 +1,378 @@
+output_dir: ${oc.env:WAM_OUTPUT_DIR,outputs/robotwin}
+video_latent_cache: 'off'
+batch_size: 16
+num_workers: 8
+lr_scheduler_type: cosine
+learning_rate: 5.0e-05
+vlm_learning_rate: 5.0e-05
+num_epochs: 10
+max_steps: 21450
+log_every: 10
+save_every: 2500
+save_on_train_end: true
+eval_every: 1000
+eval_num_inference_steps: 10
+eval_loss_samples_per_rank: 2
+eval_max_videos: 8
+gradient_accumulation_steps: 1
+mixed_precision: bf16
+seed: 42
+max_grad_norm: 1.0
+weight_decay: 0.01
+wandb:
+  enabled: true
+  workspace: ${oc.env:WANDB_ENTITY,null}
+  project: ${oc.env:WANDB_PROJECT,lend-me-your-hands}
+  name: robotwin-posttrain
+  group: lend-me-your-hands
+  mode: offline
+prefetch_factor: 1
+pin_memory: false
+length_bucketed_sampling: true
+length_bucket_size: null
+persistent_workers: true
+resume: ${oc.env:WAM_INIT_CHECKPOINT,${oc.env:WAM_MODEL_ROOT,checkpoints}/ego_step090000.pt}
+data:
+  train:
+    _target_: wam.datasets.lerobot.robotwin_dr_dataset.RobotwinDrDataset
+    domain_randomization:
+      p: 0.8
+    dataset_dirs:
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/adjust_bottle-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/beat_block_hammer-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/blocks_ranking_rgb-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/blocks_ranking_size-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/click_alarmclock-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/click_bell-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/dump_bin_bigbin-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/grab_roller-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/handover_block-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/handover_mic-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/hanging_mug-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/lift_pot-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/move_can_pot-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/move_pillbottle_pad-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/move_playingcard_away-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/move_stapler_pad-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/open_laptop-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/open_microwave-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/pick_diverse_bottles-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/pick_dual_bottles-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_a2b_left-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_a2b_right-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_bread_basket-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_bread_skillet-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_burger_fries-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_can_basket-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_cans_plasticbox-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_container_plate-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_dual_shoes-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_empty_cup-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_fan-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_mouse_pad-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_object_basket-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_object_scale-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_object_stand-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_phone_stand-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/place_shoe-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/press_stapler-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/put_bottles_dustbin-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/put_object_cabinet-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/rotate_qrcode-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/scan_object-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/shake_bottle-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/shake_bottle_horizontally-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/stack_blocks_three-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/stack_blocks_two-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/stack_bowls_three-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/stack_bowls_two-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/stamp_seal-demo_clean-50
+    - ${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/turn_switch-demo_clean-50
+    shape_meta:
+      images:
+      - key: cam_high
+        raw_shape:
+        - 3
+        - 480
+        - 640
+        shape:
+        - 3
+        - 240
+        - 320
+      - key: cam_left_wrist
+        raw_shape:
+        - 3
+        - 480
+        - 640
+        shape:
+        - 3
+        - 240
+        - 320
+      - key: cam_right_wrist
+        raw_shape:
+        - 3
+        - 480
+        - 640
+        shape:
+        - 3
+        - 240
+        - 320
+      action:
+      - key: default
+        raw_shape: 16
+        shape: 14
+      state:
+      - key: default
+        raw_shape: 16
+        shape: 20
+    num_frames: 33
+    global_sample_stride: 1
+    memory_video_anchor_size: 1
+    memory_recent_frame_offset: 32
+    action_video_freq_ratio: 4
+    video_size:
+    - 384
+    - 256
+    camera_key: null
+    val_set_proportion: 0.0
+    is_training_set: true
+    pretrained_norm_stats: ${oc.env:WAM_NORM_STATS,${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/norm_stats.json}
+    skip_padding_as_possible: false
+    concat_multi_camera: robotwin
+    single_canvas: true
+    return_vlm_current_images: true
+    processor:
+      _target_: wam.datasets.lerobot.processors.wam_processor.WAMProcessor
+      shape_meta:
+        images:
+        - key: cam_high
+          raw_shape:
+          - 3
+          - 480
+          - 640
+          shape:
+          - 3
+          - 240
+          - 320
+        - key: cam_left_wrist
+          raw_shape:
+          - 3
+          - 480
+          - 640
+          shape:
+          - 3
+          - 240
+          - 320
+        - key: cam_right_wrist
+          raw_shape:
+          - 3
+          - 480
+          - 640
+          shape:
+          - 3
+          - 240
+          - 320
+        action:
+        - key: default
+          raw_shape: 16
+          shape: 14
+        state:
+        - key: default
+          raw_shape: 16
+          shape: 20
+      num_obs_steps: 33
+      num_output_cameras: 3
+      action_output_dim: 80
+      proprio_output_dim: 80
+      action_state_transforms:
+      - _target_: wam.datasets.lerobot.transforms.robotwin_eef.RobotwinEefChunkStartTransform
+        chunk_start_index: 2
+        window_length: 35
+        keys:
+        - default
+      use_stepwise_action_norm: false
+      norm_default_mode: z-score
+      norm_exception_mode: null
+      action_state_merger:
+        _target_: wam.datasets.lerobot.transforms.action_state_merger.ConcatLeftAlign
+        action_target_dim: 80
+        state_target_dim: 80
+        action_target_slices:
+        - source_slice:
+          - 0
+          - 6
+          target_slice:
+          - 7
+          - 13
+        - source_slice:
+          - 6
+          - 7
+          target_slice:
+          - 16
+          - 17
+        - source_slice:
+          - 7
+          - 13
+          target_slice:
+          - 47
+          - 53
+        - source_slice:
+          - 13
+          - 14
+          target_slice:
+          - 56
+          - 57
+        state_target_slices:
+        - source_slice:
+          - 0
+          - 9
+          target_slice:
+          - 7
+          - 16
+        - source_slice:
+          - 9
+          - 10
+          target_slice:
+          - 16
+          - 17
+        - source_slice:
+          - 10
+          - 19
+          target_slice:
+          - 47
+          - 56
+        - source_slice:
+          - 19
+          - 20
+          target_slice:
+          - 56
+          - 57
+      train_transforms:
+      - _target_: wam.datasets.lerobot.transforms.image.ToTensor
+      - _target_: torchvision.transforms.Resize
+        size:
+        - 240
+        - 320
+      val_transforms:
+      - _target_: wam.datasets.lerobot.transforms.image.ToTensor
+      - _target_: torchvision.transforms.Resize
+        size:
+        - 240
+        - 320
+      delta_action_dim_mask: null
+    text_embedding_cache_dir: ${oc.env:WAM_TEXT_CACHE,${oc.env:WAM_ROBOTWIN_ROOT,data/robotwin}/text_cache}
+    context_len: 128
+    load_episode_stats: false
+model:
+  _target_: wam.model.factory.create_wam
+  model_id: ${oc.env:WAM_MODEL_ROOT,checkpoints}/Wan-AI/Wan2.2-TI2V-5B
+  tokenizer_model_id: ${oc.env:WAM_MODEL_ROOT,checkpoints}/Wan-AI/Wan2.2-TI2V-5B/google/umt5-xxl
+  tokenizer_max_len: 128
+  load_text_encoder: false
+  proprio_dim: 80
+  redirect_common_files: true
+  mot_checkpoint_mixed_attn: true
+  mot_checkpoint_layer_stride: 1
+  mot_checkpoint_extra_layers: []
+  mot_checkpoint_preserve_rng_state: true
+  mot_attention_backend: flex
+  mot_flex_block_size: 64
+  mot_compile_mode: 'off'
+  mot_compile_gradient_checkpointing: false
+  mot_compile_action_context_pad_to: 640
+  action_dit_pretrained_path: null
+  action_dit_use_interpolated_init: false
+  skip_dit_load_from_pretrain: true
+  video_dit_config:
+    has_image_input: false
+    patch_size:
+    - 1
+    - 2
+    - 2
+    in_dim: 48
+    hidden_dim: 3072
+    ffn_dim: 14336
+    freq_dim: 256
+    text_dim: 4096
+    out_dim: 48
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    eps: 1.0e-06
+    seperated_timestep: true
+    require_clip_embedding: false
+    require_vae_embedding: false
+    fuse_vae_embedding_in_latents: true
+    use_gradient_checkpointing: true
+    video_attention_mask_mode: first_frame_causal
+    action_conditioned: false
+    action_dim: 80
+    action_group_causal_mask_mode: group_diagonal
+  action_dit_config:
+    input_projection: mlp
+    projector_hidden_dim: 256
+    state_position: context
+    state_dim: 80
+    action_dim: 80
+    hidden_dim: 1024
+    ffn_dim: 4096
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    text_dim: 4096
+    freq_dim: 256
+    eps: 1.0e-06
+    use_gradient_checkpointing: true
+    dimension_valid_mask: null
+    valid_input_scale: 1.0
+  proprio_encoding:
+    dimension_valid_mask: null
+    valid_input_scale: 1.0
+  video_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  action_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  loss:
+    lambda_video: 1.0
+    lambda_action: 1.0
+  future_delta:
+    enabled: false
+    num_tokens: null
+    video_size:
+    - 384
+    - 256
+    num_views: 1
+    num_frames: 33
+    action_video_freq_ratio: 4
+    loss_weight: 0.5
+    semantic_alignment:
+      enabled: false
+      student_layer: 8
+      teacher_layer: 20
+      loss_weight: 0.1
+      max_sigma: 0.5
+  understanding:
+    enabled: true
+    vlm_model_path: ${oc.env:WAM_MODEL_ROOT,checkpoints}/Alibaba-DAMO-Academy/RynnBrain1.1-2B
+    trust_remote_code: true
+    train_vlm: false
+    vlm_gradient_checkpointing: false
+    vlm_batch_size: 4
+    max_pixels: 65536
+    precompute_metadata: true
+    save_vlm_weights: null
+    interval_chunks: 1
+    prompt: null
+    default_view_layout: auto
+    default_view_names: ''
+  memory:
+    enabled: false
+    video:
+      enabled: false
+      num_anchor_frames: 0
+      num_recent_frames: 0
+      deduplicate_identical_anchor_batch: true

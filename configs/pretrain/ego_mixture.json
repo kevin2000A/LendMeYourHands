@@ -1,0 +1,2462 @@
+{
+  "sampling": {
+    "num_frames": 33,
+    "action_size": 32,
+    "global_sample_stride": 1,
+    "action_video_freq_ratio": 4,
+    "memory_video_anchor_size": 1,
+    "memory_recent_frame_offset": 32
+  },
+  "mixture": {
+    "training": true,
+    "seed": 42,
+    "training_sampling_strategy": "decode_bucket_tiled_without_replacement",
+    "training_block_size": 4,
+    "dataset_weight_mode": "valid_start_count",
+    "balance_dataset_weights": false,
+    "balance_trajectory_weights": true,
+    "allow_padding_at_end": false,
+    "epoch_length": null,
+    "eval_subset": {
+      "fixed_per_dataset": false,
+      "scope": "source_type",
+      "total_samples": 1000,
+      "exclude_from_training": "episode"
+    },
+    "episode_block_tile_size": 32
+  },
+  "canonical_action_space": {
+    "name": "robot",
+    "dim": 80,
+    "slots": {
+      "left": {
+        "joint": [
+          0,
+          7
+        ],
+        "ee": [
+          7,
+          16
+        ],
+        "gripper": [
+          16,
+          17
+        ],
+        "hand": [
+          17,
+          40
+        ]
+      },
+      "right": {
+        "joint": [
+          40,
+          47
+        ],
+        "ee": [
+          47,
+          56
+        ],
+        "gripper": [
+          56,
+          57
+        ],
+        "hand": [
+          57,
+          80
+        ]
+      }
+    },
+    "missing_policy": "pad_and_mask",
+    "pose": {
+      "state": "xyz_rot6d",
+      "action": "delta_xyz_rotvec"
+    },
+    "camera_frame_delta": false
+  },
+  "control_schemas": {
+    "robot": {
+      "target_dim": 80
+    },
+    "dual_eef": {
+      "parent": "robot",
+      "slots": [
+        "left.ee",
+        "left.gripper",
+        "right.ee",
+        "right.gripper"
+      ]
+    },
+    "dual_arm": {
+      "parent": "robot",
+      "slots": [
+        "left.joint",
+        "left.ee",
+        "left.gripper",
+        "right.joint",
+        "right.ee",
+        "right.gripper"
+      ]
+    },
+    "single_arm": {
+      "parent": "robot",
+      "slots": [
+        "right.joint",
+        "right.ee",
+        "right.gripper"
+      ]
+    },
+    "dual_hand": {
+      "parent": "robot",
+      "slots": [
+        "left.ee",
+        "left.hand",
+        "right.ee",
+        "right.hand"
+      ]
+    }
+  },
+  "embodiments": {
+    "non_embodied": {
+      "control_schema": "dual_eef",
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        }
+      },
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "auto"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        }
+      }
+    }
+  },
+  "stats": {
+    "path": "<EGO_LOCAL>/stats.json",
+    "groups": [
+      "egodex",
+      "aria",
+      "scale",
+      "lightwheel",
+      "mecka",
+      "microagi",
+      "genhumanego",
+      "egopro",
+      "EgoStandard-body",
+      "openaoe",
+      "EgoStandard",
+      "ego4d",
+      "egocentric10k"
+    ],
+    "norm_mode": "camera_chunk_affine"
+  },
+  "datasets": [
+    {
+      "name": "egodex",
+      "remote_root": "<EGO_REMOTE>/egodex",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": "dataset_stats.json",
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/egodex/meta",
+      "path_index_dir": "<EGO_LOCAL>/egodex/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egodex/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "egodex",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egodex_human",
+      "group_id": 0
+    },
+    {
+      "name": "egoverse_aria",
+      "remote_root": "<EGO_REMOTE>/egoverse_aria",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": "dataset_stats.json",
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/egoverse_aria/meta",
+      "path_index_dir": "<EGO_LOCAL>/egoverse_aria/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egoverse_aria/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "aria",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egoverse_aria",
+      "group_id": 1
+    },
+    {
+      "name": "egoverse_scale",
+      "remote_root": "<EGO_REMOTE>/egoverse_scale",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": "dataset_stats.json",
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/egoverse_scale/meta",
+      "path_index_dir": "<EGO_LOCAL>/egoverse_scale/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egoverse_scale/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "scale",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egoverse_scale",
+      "group_id": 2
+    },
+    {
+      "name": "egoverse_lightwheel",
+      "remote_root": "<EGO_REMOTE>/egoverse_lightwheel",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": "dataset_stats.json",
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/egoverse_lightwheel/meta",
+      "path_index_dir": "<EGO_LOCAL>/egoverse_lightwheel/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egoverse_lightwheel/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "lightwheel",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egoverse_lightwheel",
+      "group_id": 3
+    },
+    {
+      "name": "egoverse_mecka",
+      "remote_root": "<EGO_REMOTE>/egoverse_mecka",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": null,
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/egoverse_mecka/meta",
+      "path_index_dir": "<EGO_LOCAL>/egoverse_mecka/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egoverse_mecka/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "timestamp"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "mecka",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egoverse_mecka",
+      "group_id": 4
+    },
+    {
+      "name": "egoverse_microagi",
+      "remote_root": "<EGO_REMOTE>/egoverse_microagi",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": "<EGO_LOCAL>/egoverse_microagi/meta/dataset_stats.json",
+      "local_stats_path": "<EGO_LOCAL>/egoverse_microagi/meta/dataset_stats.json",
+      "local_meta_dir": "<EGO_LOCAL>/egoverse_microagi/meta",
+      "path_index_dir": "<EGO_LOCAL>/egoverse_microagi/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egoverse_microagi/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "timestamp"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "microagi",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egoverse_microagi",
+      "group_id": 5
+    },
+    {
+      "name": "genhumanego",
+      "remote_root": "<EGO_REMOTE>/genhumanego",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": null,
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/genhumanego/meta",
+      "path_index_dir": "<EGO_LOCAL>/genhumanego/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/genhumanego/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "timestamp"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "genhumanego",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "genhumanego",
+      "group_id": 6
+    },
+    {
+      "name": "egopro_body156_joint_eef",
+      "remote_root": "<EGO_REMOTE>/egopro_body156_joint_eef",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": "dataset_stats.json",
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/egopro_body156_joint_eef/meta",
+      "path_index_dir": "<EGO_LOCAL>/egopro_body156_joint_eef/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egopro_body156_joint_eef/text_cache",
+      "text_embedding_cache_naming": "task_metadata",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "stored_joint_chunks": {
+          "action_key": "action.skel_joint_position",
+          "action_validity_key": "action.skel_joint_mask"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "egopro",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egopro_body156_joint_eef",
+      "group_id": 7
+    },
+    {
+      "name": "EgoStandard-body",
+      "remote_root": "<EGO_REMOTE>/EgoStandard-body",
+      "conf_path": "<PETREL_CONF_EGOSTANDARD>",
+      "stats_path": "<EGO_LOCAL>/EgoStandard-body/meta/dataset_stats.json",
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/EgoStandard-body/meta",
+      "path_index_dir": "<EGO_LOCAL>/EgoStandard-body/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/EgoStandard-body/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_overlay": "<EGO_LOCAL>/EgoStandard-body/meta/camera_intrinsics_overlay.json"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "stored_joint_chunks": {
+          "action_key": "action.skel_joint_position",
+          "action_validity_key": "action.skel_joint_mask"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "EgoStandard-body",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "EgoStandard-body",
+      "group_id": 8
+    },
+    {
+      "name": "openaoe_30hz_video512",
+      "remote_root": "<EGO_REMOTE>/openaoe_30hz_video512",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": "<EGO_LOCAL>/openaoe_30hz_video512/meta/dataset_stats.json",
+      "local_stats_path": "<EGO_LOCAL>/openaoe_30hz_video512/meta/dataset_stats.json",
+      "local_meta_dir": "<EGO_LOCAL>/openaoe_30hz_video512/meta",
+      "path_index_dir": "<EGO_LOCAL>/openaoe_30hz_video512/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": "<EGO_LOCAL>/openaoe_30hz_video512",
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/openaoe_30hz_video512/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "wrist_only_opencv_rdf",
+      "stats_group": "openaoe",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": null,
+      "group_id": 9
+    },
+    {
+      "name": "EgoStandard",
+      "remote_root": "<EGO_REMOTE>/EgoStandard",
+      "conf_path": "<PETREL_CONF_EGOSTANDARD>",
+      "stats_path": "<EGO_LOCAL>/EgoStandard/meta/dataset_stats.json",
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/EgoStandard/meta",
+      "path_index_dir": "<EGO_LOCAL>/EgoStandard/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/EgoStandard/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "frame_index"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_overlay": "<EGO_LOCAL>/EgoStandard/meta/camera_intrinsics_overlay.json"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "EgoStandard",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "EgoStandard",
+      "group_id": 13
+    },
+    {
+      "name": "ego4d",
+      "remote_root": "<EGO_REMOTE>/ego4d",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": null,
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/ego4d/meta",
+      "path_index_dir": "<EGO_LOCAL>/ego4d/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/ego4d/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "timestamp"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "ego4d",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "ego4d",
+      "group_id": 14
+    },
+    {
+      "name": "egocentric10k",
+      "remote_root": "<EGO_REMOTE>/egocentric10k",
+      "conf_path": "<PETREL_CONF>",
+      "stats_path": null,
+      "local_stats_path": null,
+      "local_meta_dir": "<EGO_LOCAL>/egocentric10k/meta",
+      "path_index_dir": "<EGO_LOCAL>/egocentric10k/path_index",
+      "require_frame_filter": true,
+      "require_independent_episode_videos": false,
+      "local_data_dir": null,
+      "require_local_data": false,
+      "local_text_embedding_cache_dir": "<EGO_LOCAL>/egocentric10k/text_cache",
+      "text_embedding_cache_naming": "task_index",
+      "context_len": 128,
+      "text_encoder_id": "wan22ti2v5b",
+      "prompt_template": "A video recorded from a human's point of view executing the following instruction: {task}",
+      "task_index_authority": "episode_metadata",
+      "slow_motion_factor": 2.0,
+      "action_gripper_loss_weight": 0.01,
+      "action_loss_normalization": "weighted_valid_cells",
+      "modalities": {
+        "state": {
+          "key": "observation.state"
+        },
+        "action": {
+          "key": "action"
+        },
+        "video": {
+          "key": "observation.images.rgb",
+          "timestamp_source": "timestamp"
+        },
+        "language": {
+          "source": "meta/tasks.jsonl"
+        },
+        "timestamp": {
+          "key": "timestamp"
+        },
+        "frame_index": {
+          "key": "frame_index"
+        },
+        "task_index": {
+          "key": "task_index"
+        },
+        "video_concat": "single_masked",
+        "camera_geometry": {
+          "video_key": "observation.images.rgb",
+          "pose_column": "world_from_camera",
+          "valid_column": "camera_valid",
+          "intrinsics_metadata_key": "camera_intrinsics"
+        }
+      },
+      "canonical_adapter": {
+        "layout": "robot",
+        "missing_policy": "pad_and_mask",
+        "slots": {
+          "left": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                0,
+                9
+              ],
+              "state_target_slice": [
+                7,
+                16
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                0,
+                6
+              ],
+              "action_target_slice": [
+                7,
+                13
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                9,
+                10
+              ],
+              "state_target_slice": [
+                16,
+                17
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                6,
+                7
+              ],
+              "action_target_slice": [
+                16,
+                17
+              ]
+            }
+          },
+          "right": {
+            "pose": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                10,
+                19
+              ],
+              "state_target_slice": [
+                47,
+                56
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                7,
+                13
+              ],
+              "action_target_slice": [
+                47,
+                53
+              ]
+            },
+            "gripper": {
+              "state_key": "observation.state",
+              "state_validity_key": "observation.state_mask",
+              "state_raw_slice": [
+                19,
+                20
+              ],
+              "state_target_slice": [
+                56,
+                57
+              ],
+              "action_key": "action",
+              "action_validity_key": "action_mask",
+              "action_raw_slice": [
+                13,
+                14
+              ],
+              "action_target_slice": [
+                56,
+                57
+              ]
+            }
+          }
+        },
+        "source_layout": "wrist_only_compact_v1",
+        "action_mode": "relative",
+        "action_translation_frame": "source",
+        "required_semantics": {
+          "key": "ego_coordinate_semantics",
+          "value": "wam.frozen_ego_chunk_start/v1"
+        },
+        "relative_action_transform": "per_frame_camera"
+      },
+      "format_version": 2,
+      "embodiment": "human_bimanual",
+      "control_schema": "dual_eef",
+      "stats_group": "egocentric10k",
+      "dataset_weight": 1.0,
+      "distribute_weights": false,
+      "action_target_dim": null,
+      "state_target_dim": null,
+      "source_name": "egocentric10k",
+      "group_id": 15
+    }
+  ]
+}

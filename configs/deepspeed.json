@@ -1,0 +1,15 @@
+{
+  "train_batch_size": "auto",
+  "train_micro_batch_size_per_gpu": "auto",
+  "gradient_accumulation_steps": "auto",
+  "gradient_clipping": 1.0,
+  "zero_optimization": {
+    "stage": 1,
+    "reduce_bucket_size": 100000000.0,
+    "allgather_bucket_size": 100000000.0,
+    "offload_optimizer": {
+      "device": "none"
+    },
+    "overlap_comm": true
+  }
+}

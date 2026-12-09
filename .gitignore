@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.egg-info/
+outputs/
+wandb/
+.scratch/
+
+/data/
+/checkpoints/
+/third_party/SKEL/

@@ -1,0 +1,215 @@
+output_dir: ${oc.env:WAM_OUTPUT_DIR,outputs/ego}
+batch_size: 16
+num_workers: 8
+lr_scheduler_type: cosine
+learning_rate: 5.0e-05
+warmup_ratio: 0.05
+max_steps: 100000
+log_every: 10
+progress_every: 1
+save_every: 2000
+save_on_train_end: true
+benchmark_warmup_steps: null
+model_init_seed: 42
+checkpoint_save_limit: 3
+eval_every: 2000
+eval_num_inference_steps: 10
+eval_save_video: true
+eval_panel_size: 64
+eval_max_videos: 8
+gradient_accumulation_steps: 1
+mixed_precision: bf16
+seed: 42
+max_grad_norm: 1.0
+weight_decay: 0.01
+resume: null
+vae_micro_batch_size: 1
+inference_cross_kv_reuse: true
+wandb:
+  enabled: true
+  workspace: ${oc.env:WANDB_ENTITY,null}
+  project: ${oc.env:WANDB_PROJECT,lend-me-your-hands}
+  name: ego-pretrain
+  group: lend-me-your-hands
+  mode: offline
+data:
+  train:
+    _target_: wam.datasets.petrel_wam_dataset.PetrelWAMDataset
+    dataset_config: ${oc.env:WAM_EGO_MIXTURE,data/ego/mixture.json}
+    num_frames: 33
+    action_size: 32
+    global_sample_stride: 1
+    action_video_freq_ratio: 4
+    memory_video_anchor_size: 1
+    memory_recent_frame_offset: 32
+    video_size:
+    - 384
+    - 256
+    vlm_max_pixels: 65536
+    training_block_size: 4
+    training_batch_size_per_rank: 16
+    is_training_set: true
+    text_context_required: true
+    skip_bad_videos: true
+    max_decode_retries: 0
+    frame_error_policy: raise
+    frame_warning_log_dir: ${output_dir}/logs/frame_warnings
+    processor:
+      num_output_cameras: 1
+      action_output_dim: 80
+      proprio_output_dim: 80
+  val:
+    _target_: wam.datasets.petrel_wam_dataset.PetrelWAMDataset
+    dataset_config: ${oc.env:WAM_EGO_MIXTURE,data/ego/mixture.json}
+    num_frames: 33
+    action_size: 32
+    global_sample_stride: 1
+    action_video_freq_ratio: 4
+    memory_video_anchor_size: 1
+    memory_recent_frame_offset: 32
+    video_size:
+    - 384
+    - 256
+    vlm_max_pixels: 65536
+    is_training_set: false
+    text_context_required: true
+    skip_bad_videos: false
+    max_decode_retries: 0
+    frame_error_policy: raise
+    processor:
+      num_output_cameras: 1
+      action_output_dim: 80
+      proprio_output_dim: 80
+model:
+  _target_: wam.model.factory.create_wam
+  model_id: ${oc.env:WAM_MODEL_ROOT,checkpoints}/Wan-AI/Wan2.2-TI2V-5B
+  tokenizer_model_id: ${oc.env:WAM_MODEL_ROOT,checkpoints}/Wan-AI/Wan2.2-TI2V-5B/google/umt5-xxl
+  tokenizer_max_len: 128
+  load_text_encoder: false
+  proprio_dim: 80
+  redirect_common_files: true
+  mot_checkpoint_mixed_attn: true
+  mot_checkpoint_layer_stride: 1
+  mot_checkpoint_extra_layers: []
+  mot_checkpoint_preserve_rng_state: true
+  mot_attention_backend: flex
+  mot_flex_block_size: 64
+  mot_compile_mode: 'off'
+  mot_compile_gradient_checkpointing: false
+  mot_compile_action_context_pad_to: 640
+  action_dit_pretrained_path: ${oc.env:WAM_MODEL_ROOT,checkpoints}/FastWAM/ActionDiT_linear_interp_Wan22_alphascale_1024hdim.pt
+  action_dit_use_interpolated_init: true
+  skip_dit_load_from_pretrain: false
+  video_dit_config:
+    has_image_input: false
+    patch_size:
+    - 1
+    - 2
+    - 2
+    in_dim: 48
+    hidden_dim: 3072
+    ffn_dim: 14336
+    freq_dim: 256
+    text_dim: 4096
+    out_dim: 48
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    eps: 1.0e-06
+    seperated_timestep: true
+    require_clip_embedding: false
+    require_vae_embedding: false
+    fuse_vae_embedding_in_latents: true
+    use_gradient_checkpointing: true
+    video_attention_mask_mode: first_frame_causal
+    action_conditioned: false
+    action_dim: 80
+    action_group_causal_mask_mode: group_diagonal
+  action_dit_config:
+    input_projection: mlp
+    projector_hidden_dim: 256
+    state_position: context
+    state_dim: 80
+    action_dim: 80
+    hidden_dim: 1024
+    ffn_dim: 4096
+    num_heads: 24
+    attn_head_dim: 128
+    num_layers: 30
+    text_dim: 4096
+    freq_dim: 256
+    eps: 1.0e-06
+    use_gradient_checkpointing: true
+    dimension_valid_mask: null
+    valid_input_scale: 1.0
+    output_projection: linear
+  proprio_encoding:
+    dimension_valid_mask: null
+    valid_input_scale: 1.0
+  video_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  action_scheduler:
+    train_shift: 5.0
+    infer_shift: 5.0
+    num_train_timesteps: 1000
+  loss:
+    lambda_video: 0.5
+    lambda_action: 0.1
+    lambda_joint: 0.0
+  camera_conditioning:
+    enabled: true
+    variant: prope
+  future_delta:
+    enabled: false
+    num_tokens: null
+    video_size:
+    - 384
+    - 256
+    num_views: 1
+    num_frames: 33
+    action_video_freq_ratio: 4
+    loss_weight: 0.5
+    semantic_alignment:
+      enabled: false
+      student_layer: 8
+      teacher_layer: 20
+      loss_weight: 0.1
+      max_sigma: 0.5
+  understanding:
+    enabled: true
+    vlm_model_path: ${oc.env:WAM_MODEL_ROOT,checkpoints}/Alibaba-DAMO-Academy/RynnBrain1.1-2B
+    trust_remote_code: true
+    train_vlm: false
+    vlm_gradient_checkpointing: false
+    vlm_batch_size: 4
+    max_pixels: 65536
+    precompute_metadata: true
+    save_vlm_weights: null
+    interval_chunks: 1
+    prompt: null
+    default_view_layout: auto
+    default_view_names: ''
+  memory:
+    enabled: false
+    video:
+      enabled: false
+      num_anchor_frames: 0
+      num_recent_frames: 0
+      deduplicate_identical_anchor_batch: true
+lr_scheduler_implementation: pytorch
+training_rng_seed: 42
+stop_after_steps: 100000
+num_epochs: 1
+prefetch_factor: 2
+persistent_workers: true
+pin_memory: false
+video_latent_cache: 'off'
+max_weight_checkpoints: 11
+eval_loss_samples_per_rank: 2
+
+warmup_steps: 5000
+lr_min_ratio: 0.2
+weights_every: 10000
+step_timing_every: 50
