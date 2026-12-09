@@ -57,7 +57,7 @@ per-frame state (`observation.state [20]`, `observation.state_mask`), camera tra
 
 | Subset | `ego_mixture.json` entry | Upstream media source | Subset license |
 | --- | --- | --- | --- |
-| `openaoe/` | `openaoe_30hz_video512` | [`inclusionAI/OpenAoE-2000h`](https://huggingface.co/datasets/inclusionAI/OpenAoE-2000h) (v1 + v2) | Open-AoE Dataset License v1.0 |
+| `openaoe/` | `openaoe_30hz_video512` | [`inclusionAI/OpenAoE-2000h`](https://huggingface.co/datasets/inclusionAI/OpenAoE-2000h) | Open-AoE Dataset License v1.0 |
 | `genhumanego/` | `genhumanego` | [`genrobot2025/Gen-HumanEgo`](https://huggingface.co/datasets/genrobot2025/Gen-HumanEgo) (`camera2`) | CC BY-SA 4.0 |
 
 Download the annotations package (or a single subset via `--include`) and materialize training directories with
