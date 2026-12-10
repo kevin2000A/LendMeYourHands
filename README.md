@@ -5,10 +5,8 @@
 <!-- Authors and affiliations go here once they are public. -->
 
 <p align="center">
-  <!-- Paper: replace href="#" and "coming soon" once the paper is out. -->
-  <a href="#"><img src="https://img.shields.io/badge/Paper-coming%20soon-lightgrey?style=flat-square&logo=readthedocs&logoColor=white" alt="Paper"></a>
-  <!-- arXiv: replace href="#" and "coming soon" with the arXiv ID. -->
-  <a href="#"><img src="https://img.shields.io/badge/arXiv-coming%20soon-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv"></a>
+  <a href="https://arxiv.org/pdf/2612.15069"><img src="https://img.shields.io/badge/Paper-PDF-2e6da4?style=flat-square&logo=readthedocs&logoColor=white" alt="Paper"></a>
+  <a href="https://arxiv.org/abs/2612.15069"><img src="https://img.shields.io/badge/arXiv-2612.15069-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv"></a>
   <a href="https://kevin2000a.github.io/lend_me_your_hands/"><img src="https://img.shields.io/badge/Project-Page-3f6b2e?style=flat-square&logo=googlechrome&logoColor=white" alt="Project page"></a>
   <a href="https://huggingface.co/collections/kevin0002/lend-me-your-hands-6b16d5865a972226a80d6a26"><img src="https://img.shields.io/badge/Hugging%20Face-Models-ffc107?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face models"></a>
   <a href="https://huggingface.co/datasets/kevin0002/LendMeYourHands-data"><img src="https://img.shields.io/badge/Hugging%20Face-Data-ffc107?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face data"></a>
@@ -164,9 +162,13 @@ FastWAM initialization, copy `ego.yaml` and set `model.action_dit_use_interpolat
 
 ```bibtex
 @misc{song2026lend,
-  title  = {Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models},
-  author = {Song, Kaiwen and Wang, Tenghui and Ren, Kerui and He, Yuping and Cui, Jinkai and Guo, Haoyu and Shen, Chunhua and Lu, Tao and Dong, Junting and Yu, Mulin and Zhang, Juyong},
-  year   = {2026}
+  title         = {Lend Me Your Hands: Exploring Egocentric-Only Pretraining of World Action Models},
+  author        = {Kaiwen Song and Tenghui Wang and Kerui Ren and Yuping He and Jinkai Cui and Haoyu Guo and Chunhua Shen and Tao Lu and Junting Dong and Mulin Yu and Juyong Zhang},
+  year          = {2026},
+  eprint        = {2612.15069},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.15069}
 }
 ```
 
