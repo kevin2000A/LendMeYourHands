@@ -1,7 +1,7 @@
 # Checkpoints
 
 All weights are in the Hugging Face collection
-[Lend Me Your Hands](https://huggingface.co/collections/kevin0002/lend-me-your-hands-6b16d5865a972226a80d6a26),
+[Lend Me Your Hands](https://huggingface.co/collections/kevin0002/lend-me-your-hands),
 one model per repository.
 
 | File | Repository | Training |

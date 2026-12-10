@@ -8,7 +8,7 @@
   <a href="https://arxiv.org/pdf/2612.15069"><img src="https://img.shields.io/badge/Paper-PDF-2e6da4?style=flat-square&logo=readthedocs&logoColor=white" alt="Paper"></a>
   <a href="https://arxiv.org/abs/2612.15069"><img src="https://img.shields.io/badge/arXiv-2612.15069-b31b1b?style=flat-square&logo=arxiv&logoColor=white" alt="arXiv"></a>
   <a href="https://kevin2000a.github.io/lend_me_your_hands/"><img src="https://img.shields.io/badge/Project-Page-3f6b2e?style=flat-square&logo=googlechrome&logoColor=white" alt="Project page"></a>
-  <a href="https://huggingface.co/collections/kevin0002/lend-me-your-hands-6b16d5865a972226a80d6a26"><img src="https://img.shields.io/badge/Hugging%20Face-Models-ffc107?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face models"></a>
+  <a href="https://huggingface.co/collections/kevin0002/lend-me-your-hands"><img src="https://img.shields.io/badge/Hugging%20Face-Models-ffc107?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face models"></a>
   <a href="https://huggingface.co/datasets/kevin0002/LendMeYourHands-data"><img src="https://img.shields.io/badge/Hugging%20Face-Data-ffc107?style=flat-square&logo=huggingface&logoColor=black" alt="Hugging Face data"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT license"></a>
 </p>
@@ -71,7 +71,7 @@ and `--output` set to that path.
 ## Checkpoints
 
 All weights are in the Hugging Face collection
-[Lend Me Your Hands](https://huggingface.co/collections/kevin0002/lend-me-your-hands-6b16d5865a972226a80d6a26).
+[Lend Me Your Hands](https://huggingface.co/collections/kevin0002/lend-me-your-hands).
 File names, training details and loading code are in [docs/checkpoints.md](docs/checkpoints.md).
 
 | Repository | Training |
